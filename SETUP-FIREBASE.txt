@@ -1,0 +1,53 @@
+JM-IS v6.6 - SETUP SYNC PC & PHONE (FIREBASE)
+==============================================
+Buat sekali sahaja oleh admin. Lebih kurang 15 minit.
+
+1. BUAT PROJEK
+   console.firebase.google.com > Create a project > nama: jm-is
+   Google Analytics boleh dimatikan > Create project.
+
+2. HIDUPKAN LOGIN (EMAIL & GOOGLE)
+   Build > Authentication > Get started > Sign-in method:
+   a) Email/Password > Enable (suis pertama sahaja, BUKAN "Email link") > Save.
+   b) Add new provider > Google > Enable > pilih "Project support email" > Save.
+   Staff boleh pilih: daftar dengan email + kata laluan, ATAU login Google.
+
+3. BENARKAN ALAMAT APP
+   Authentication > Settings > Authorized domains > Add domain
+   > amara238.github.io > Add.
+
+4. BUAT DATABASE
+   Build > Firestore Database > Create database
+   > Location: asia-southeast1 (Singapore) > Start in production mode > Create.
+
+5. PASANG PERATURAN KESELAMATAN
+   Firestore Database > Rules > padam semua > paste isi fail firestore.rules > Publish.
+
+6. AMBIL CONFIG
+   Ikon gear (Project settings) > General > Your apps > ikon </> (Web)
+   > App nickname: JM-IS > Register app (JANGAN tick Firebase Hosting).
+   Copy blok const firebaseConfig = { ... } yang keluar.
+
+7. MASUKKAN CONFIG DALAM APP
+   Buka index.html dengan Notepad. Cari:   const FIREBASE_CONFIG = null;
+   Tukar jadi (contoh):
+   const FIREBASE_CONFIG = {
+     apiKey: "AIza....",
+     authDomain: "jm-is-xxxx.firebaseapp.com",
+     projectId: "jm-is-xxxx",
+     storageBucket: "jm-is-xxxx.appspot.com",
+     messagingSenderId: "123...",
+     appId: "1:123...:web:abc..."
+   };
+   Save.
+
+8. UPLOAD index.html dan sw.js ke GitHub > Commit changes.
+
+9. UJI
+   PC: buka app > Daftar akaun baru (email + kata laluan). Phone: buka app > Log masuk
+   dengan email & kata laluan SAMA.
+   Edit satu rekod di phone > buka di PC > rekod patut muncul.
+
+NOTA
+- apiKey dalam config memang boleh dilihat awam; keselamatan dijaga oleh peraturan langkah 5.
+- Pelan percuma (Spark) mencukupi untuk penggunaan laporan harian satu syarikat.
