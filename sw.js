@@ -1,6 +1,6 @@
 // Service worker: app boleh dibuka tanpa internet, dan auto ambil versi baru bila online.
 // Tukar VERSION setiap kali upload fail baru supaya cache lama dibuang.
-const VERSION = 'v6.8.1';
+const VERSION = 'v6.8.2';
 const CACHE = 'laporan-harian-' + VERSION;
 const SHELL = [
   './',

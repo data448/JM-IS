@@ -2446,13 +2446,6 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     }
     const perHelai = state.lampSusun === '2' ? 2 : 1;
     const hilang = lamp.filter(L => !L.rec).length;
-    if (lamp.length) {
-      doc.setPage(1);
-      doc.setTextColor(...INK); doc.setFont('helvetica', 'bold'); doc.setFontSize(8);
-      const akhir = doc.getNumberOfPages() + Math.ceil(lamp.length / perHelai);
-      doc.text(`Lampiran: ${lamp.length} gambar resit (muka surat ${doc.getNumberOfPages() + 1}${akhir > doc.getNumberOfPages() + 1 ? '-' + akhir : ''})`, M, 297 - 6);
-      doc.setPage(doc.getNumberOfPages());
-    }
     janaPDFElaun.hilang = hilang;
     const H = 297, kotakW = W - 2 * 20, X0 = 20;
     const ruangAtas = 26, ruangBawah = 12;
@@ -2938,7 +2931,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   $('mCopy').addEventListener('click', () => $('copy').click());
 
   // ---------- APP PHONE (PWA) ----------
-  const APP_VERSION = '6.8.1'; // samakan dengan VERSION dalam sw.js
+  const APP_VERSION = '6.8.2'; // samakan dengan VERSION dalam sw.js
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   let deferredPrompt = null;
@@ -3063,7 +3056,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   // ================= SYNC PC & PHONE (Firebase) =================
   // Tampal config dari Firebase Console > Project settings > Your apps > Web app.
   // Kekal null = app jalan macam biasa tanpa sync.
-  const FIREBASE_CONFIG = null;
+  const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA2Dhx9xK1EuVr9xkql7l7eECdvw4fXgn0",
+  authDomain: "jm-is-59b6e.firebaseapp.com",
+  projectId: "jm-is-59b6e",
+  storageBucket: "jm-is-59b6e.firebasestorage.app",
+  messagingSenderId: "439255185514",
+  appId: "1:439255185514:web:dccdfa9d96245f2b907213",
+  measurementId: "G-SG4ZVMSJPS"
+};;
   const FB_VER = '10.12.2';
   const MAIN_FIELDS = ['nama', 'tarikh', 'caps', 'dashboardUrl', 'tasks', 'statusNota', 'isu', 'plan', 'jobNames', 'claims', 'lampSusun', 'jawatan', 'unit', 'kadarKm'];
 
