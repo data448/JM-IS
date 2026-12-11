@@ -1,4 +1,4 @@
-JM-IS v6.8.2 - JURUKUR MAHABOB INTEGRATED SYSTEM
+JM-IS v6.9 - JURUKUR MAHABOB INTEGRATED SYSTEM
 =================================================
 
 Isi zip:
