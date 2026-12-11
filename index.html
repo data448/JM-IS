@@ -855,6 +855,20 @@
     .task-move button { width: 30px; }
   }
   @media (max-width: 520px) { .task-aksi { width: 100%; justify-content: stretch; } .task-aksi button { flex: 1; } }
+
+  /* ===== v7.7: prestasi phone — blur kaca hanya di laman utama ===== */
+  @media (max-width: 820px), (pointer: coarse) {
+    body:not([data-view="home"]) .brand, section.panel, .borang, .lamp-sheet, .mobile-bar {
+      backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    body:not([data-view="home"]) .brand, section.panel, .borang, .lamp-sheet {
+      background: linear-gradient(160deg, rgba(255,255,255,.93), rgba(246,244,253,.88)) !important; }
+    :root[data-tema="gelap"] body:not([data-view="home"]) .brand, :root[data-tema="gelap"] section.panel, :root[data-tema="gelap"] .borang, :root[data-tema="gelap"] .lamp-sheet {
+      background: linear-gradient(160deg, #23264a, #1b1e3c) !important; }
+    .mobile-bar { background: rgba(255,255,255,.96) !important; }
+    :root[data-tema="gelap"] .mobile-bar { background: #15183a !important; }
+    body::before, body::after { display: none; }
+    .task.baru-alih { animation-duration: .5s; }
+  }
 </style>
 </head>
 <body data-view="home">
@@ -2774,8 +2788,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   function masaStr(t) {
     return (t.masa || [])
       .filter(m => m.mula || m.tamat)
-      .map(m => (m.mula && m.tamat ? `${fmtMasa(m.mula)} - ${fmtMasa(m.tamat)}` : fmtMasa(m.mula || m.tamat)))
-      .join(', ');
+      .map(m => '(' + (m.mula && m.tamat ? `${fmtMasa(m.mula)} - ${fmtMasa(m.tamat)}` : fmtMasa(m.mula || m.tamat)) + ')')
+      .join(' ');
   }
 
   // Beberapa slot masa: contoh sebelum rehat & selepas rehat
@@ -2796,7 +2810,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         const del = document.createElement('button');
         del.type = 'button'; del.className = 'danger'; del.textContent = 'Buang';
         del.setAttribute('aria-label', `Buang sesi masa ${j + 1}`);
-        del.addEventListener('click', () => { task.masa.splice(j, 1); save(); renderTasks(); });
+        del.addEventListener('click', () => { task.masa.splice(j, 1); save(); lukisSemulaKad(task); });
         row.append(del);
       } else {
         const sp = document.createElement('span'); sp.className = 'spacer'; row.append(sp);
@@ -2806,7 +2820,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const add = document.createElement('button');
     add.type = 'button'; add.className = 'add-slot';
     add.textContent = '+ Tambah masa (contoh: selepas rehat)';
-    add.addEventListener('click', () => { task.masa.push({ mula: '', tamat: '' }); save(); renderTasks(); });
+    add.addEventListener('click', () => { task.masa.push({ mula: '', tamat: '' }); save(); lukisSemulaKad(task); });
     wrap.append(add);
     return wrap;
   }
@@ -2837,11 +2851,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         if (t.category) L.push(`CATEGORY: ${U(t.category)}`);
         if (t.progress !== '') L.push(`PROGRESS: ${t.progress}%`);
         if (STATUS[t.status]) L.push(`STATUS: ${STATUS[t.status].out}`);
-        if (masa) L.push(`MASA: (${masa})`);
+        if (masa) L.push(`MASA: ${masa}`);
         if (t.deadline) L.push(`DEADLINE: ${fmtTarikh(t.deadline)}`);
       } else {
         subs.forEach(s => L.push(`* ${U(s)}`));
-        if (masa) L.push(`* MASA: (${masa})`);
+        if (masa) L.push(`* MASA: ${masa}`);
       }
       L.push('');
     });
@@ -2883,7 +2897,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     el.addEventListener('change', () => {
       task[key] = el.value;
       if (key === 'status' && el.value === 'siap') task.progress = '100';
-      save(); renderTasks();
+      save();
+      // lukis semula kad ni je, selepas picker phone tertutup (elak lag / kena tekan banyak kali)
+      requestAnimationFrame(() => lukisSemulaKad(task));
     });
     return el;
   }
@@ -2945,8 +2961,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       box.append(e);
       return;
     }
-    state.tasks.forEach((t, i) => {
+    state.tasks.forEach((t, i) => box.append(kadTugasan(t, i)));
+  }
+
+  // Bina satu kad tugasan (boleh dilukis semula seorang diri tanpa lukis semua)
+  function kadTugasan(t, i) {
       const card = document.createElement('div');
+      card.dataset.id = t.id;
       card.className = 'task' + (t.status ? ' ' + t.status : '');
 
       const head = document.createElement('div');
@@ -2989,8 +3010,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       hint.textContent = 'Job (ada category, progress atau status) wajib ada deadline. Untuk aktiviti biasa (contoh: Perintis AI), kosongkan semua tu dan isi masa sahaja.';
 
       card.append(head, g, hint);
-      box.append(card);
-    });
+      return card;
+  }
+  function lukisSemulaKad(task) {
+    const i = state.tasks.indexOf(task);
+    const lama = $('tasks').querySelector(`.task[data-id="${CSS.escape(String(task.id))}"]`);
+    if (i < 0 || !lama) { renderTasks(); return; }
+    lama.replaceWith(kadTugasan(task, i));
   }
 
   function renderPlan() {
@@ -3228,7 +3254,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   $('mCopy').addEventListener('click', () => $('copy').click());
 
   // ---------- APP PHONE (PWA) ----------
-  const APP_VERSION = '7.6.0'; // samakan dengan VERSION dalam sw.js
+  const APP_VERSION = '7.7.0'; // samakan dengan VERSION dalam sw.js
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   let deferredPrompt = null;
