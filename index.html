@@ -1815,13 +1815,21 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const lama = state.otRows[tarikh];
     if (lama && tiadaOT(lama.jenis)) return false; // hari CUTI / MC: jangan isi apa-apa
     if (lama && lama.sumber === 'manual' && (lama.sesi.length || lama.noFail || lama.kerja)) return false; // jangan tindih suntingan staff
-    if (!ot.length && !lama) return false;
     const uniq = arr => [...new Set(arr.filter(Boolean))].join(', ');
     const r = lama ? { ...lama } : kosongBaris();
     r.jenis = r.jenis || 'HARI BIASA';
-    r.noFail = uniq(ot.map(o => o.noFail));
-    r.kerja = uniq(ot.map(o => o.kerja));
-    r.sesi = duaSesi('HARI BIASA', ot.map(o => ({ dari: o.dari, hingga: o.hingga })));
+    if (ot.length) {
+      r.noFail = uniq(ot.map(o => o.noFail));
+      r.kerja = uniq(ot.map(o => o.kerja));
+      r.sesi = duaSesi('HARI BIASA', ot.map(o => ({ dari: o.dari, hingga: o.hingga })));
+    } else {
+      // v7.9: hari tiada OT — isi dengan kerja terakhir dalam laporan hari tu (tanpa masa)
+      const akhir = activeTasks().filter(t => (t.nama || '').trim()).pop();
+      if (!akhir) return false;
+      const { noFail, kerja } = pecahNama(akhir);
+      r.noFail = noFail; r.kerja = kerja;
+      r.sesi = duaSesi('HARI BIASA', []);
+    }
     r.catatan = lama ? lama.catatan : '';
     r.sumber = 'auto';
     state.otRows[tarikh] = r;
@@ -1951,7 +1959,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     bAuto.hidden = key !== state.tarikh;
     bAuto.addEventListener('click', () => {
       if (state.otRows[key]) state.otRows[key].sumber = 'auto';
-      if (!isiDariLaporan(key)) { toast('Tiada OT dalam Laporan Harian hari ini.'); return; }
+      if (!isiDariLaporan(key)) { toast('Tiada tugasan dalam Laporan Harian hari ini.'); return; }
       tr.replaceWith(barisHari(y, m, d)); kiraJumlahBorang();
     });
     const bDel = document.createElement('button'); bDel.type = 'button'; bDel.textContent = '🗑'; bDel.title = 'Kosongkan baris';
@@ -3253,7 +3261,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   $('mCopy').addEventListener('click', () => $('copy').click());
 
   // ---------- APP PHONE (PWA) ----------
-  const APP_VERSION = '7.8.1'; // samakan dengan VERSION dalam sw.js
+  const APP_VERSION = '7.9.0'; // samakan dengan VERSION dalam sw.js
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   let deferredPrompt = null;
